@@ -1,6 +1,10 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-export const metadata = { title: "Sign up" };
+export const metadata: Metadata = {
+  title: "Sign up",
+  robots: { index: false, follow: false },
+};
 
 /**
  * Sign-up moved into the application flow: Get started → /onboarding → the

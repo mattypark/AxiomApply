@@ -17,6 +17,22 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
 const posthogHost =
   process.env.NEXT_PUBLIC_POSTHOG_REGION === "eu" ? "eu" : "us";
 
+const NOINDEX_HEADER = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+
+const PRIVATE_HEADER_SOURCES = [
+  "/admin/:path*",
+  "/api/:path*",
+  "/auth/:path*",
+  "/preview/:path*",
+  "/account/:path*",
+  "/signup/:path*",
+  "/classic/:path*",
+  "/chapter/:path*",
+  "/startup/:path*",
+  "/onboarding/:path*",
+  "/home/:path*",
+] as const;
+
 const nextConfig: NextConfig = {
   // PostHog's API paths end in a slash; Next would otherwise redirect them
   skipTrailingSlashRedirect: true,
@@ -45,6 +61,8 @@ const nextConfig: NextConfig = {
   },
   // HQ holds applicants' personal details: never cached anywhere, never
   // indexed, and its secret path never leaves in a Referer header.
+  // Private/duplicate routes also emit X-Robots-Tag: noindex, nofollow for
+  // defense-in-depth across crawlers matching explicit User-agent rules.
   async headers() {
     return [
       {
@@ -55,6 +73,10 @@ const nextConfig: NextConfig = {
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },
+      ...PRIVATE_HEADER_SOURCES.map((source) => ({
+        source,
+        headers: NOINDEX_HEADER,
+      })),
     ];
   },
   async redirects() {

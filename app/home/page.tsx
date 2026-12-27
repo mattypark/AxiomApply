@@ -12,7 +12,10 @@ import { getUser } from "@/lib/auth";
  * is kept in the repo for when it comes back.
  */
 
-export const metadata: Metadata = { title: "Application submitted" };
+export const metadata: Metadata = {
+  title: "Application submitted",
+  robots: { index: false, follow: false },
+};
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {

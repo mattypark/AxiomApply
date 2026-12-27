@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import { DM_Sans, Hanken_Grotesk, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import { SiteAnalytics } from "@/components/analytics/SiteAnalytics";
 import { LenisProvider } from "@/components/motion/LenisProvider";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { PageTransition } from "@/components/transition/PageTransition";
 import { PATH_BOOT } from "@/lib/path-boot";
+import { buildRootGraphJsonLd } from "@/lib/seo/jsonld";
+import { CANONICAL_SITE_URL, canonicalUrl } from "@/lib/site-url";
 import "./globals.css";
 
 /**
@@ -45,14 +48,22 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
+const SITE_TITLE = "Free Startup Internships for Students | Axiom Pathways";
+const SITE_DESCRIPTION =
+  "Free nonprofit connecting high school and college students with early-stage startup internships. Apply once; founders review every applicant in 14 days.";
+const GOOGLE_SITE_VERIFICATION =
+  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://axiomapply.com"),
-  title: {
-    default: "Axiom Pathways — Drop into a real startup",
-    template: "%s — Axiom Pathways",
+  metadataBase: new URL(CANONICAL_SITE_URL),
+  alternates: {
+    canonical: "./",
   },
-  description:
-    "Axiom Pathways drops high school and college students straight into real startups — building what ships, picked for passion, not credentials.",
+  title: {
+    default: SITE_TITLE,
+    template: "%s | Axiom",
+  },
+  description: SITE_DESCRIPTION,
   // The favicon is app/icon.png — file-based, fingerprinted, 1KB. The old
   // explicit entry pointed at the 1024px source and shipped 1.29MB on
   // every page load, favicon included.
@@ -63,17 +74,18 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Axiom Pathways",
-    title: "Axiom Pathways — Find your passion at Axiom",
-    description:
-      "A nonprofit placing high school and early-college students into real startup work. Selected for what they have shipped, not their credentials.",
-    url: "https://axiomapply.com",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: canonicalUrl("/"),
   },
   twitter: {
     card: "summary_large_image",
-    title: "Axiom Pathways — Find your passion at Axiom",
-    description:
-      "A nonprofit placing high school and early-college students into real startup work.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
+  ...(GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: GOOGLE_SITE_VERIFICATION } }
+    : {}),
 };
 
 export default function RootLayout({
@@ -91,6 +103,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: PATH_BOOT }} />
       </head>
       <body>
+        <JsonLd data={buildRootGraphJsonLd()} />
         {/* AmbientBackdrop + ShapeField (the dot field) removed site-wide —
             every page is now the same flat white as the welcome screen. */}
         <LenisProvider>

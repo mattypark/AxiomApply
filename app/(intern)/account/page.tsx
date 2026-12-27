@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { GlassPanel } from "@/components/glass/GlassPanel";
 import { GlassInput, GlassTextarea } from "@/components/glass/GlassInput";
@@ -10,7 +11,10 @@ import { getServerSupabase } from "@/lib/supabase/server";
 import { signOut, updateProfile } from "@/lib/actions/profile";
 import { SEASONS, FIELDS, type Internship } from "@/types/database";
 
-export const metadata = { title: "Account" };
+export const metadata: Metadata = {
+  title: "Account",
+  robots: { index: false, follow: false },
+};
 
 const GRADES = [
   "9th grade",

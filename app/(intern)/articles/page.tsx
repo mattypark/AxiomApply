@@ -1,58 +1,130 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { GlassPanel } from "@/components/glass/GlassPanel";
 import { Reveal } from "@/components/motion/Reveal";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { ORG_PARENT_URL } from "@/lib/org";
+import { buildBreadcrumbJsonLd } from "@/lib/seo/jsonld";
+import { canonicalUrl } from "@/lib/site-url";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import type { Article } from "@/types/database";
 
-export const metadata = {
-  title: "Articles",
-  description:
-    "Two articles a day on landing internships, what startups want, and building Axiom.",
-};
+const ARTICLES_TITLE = "Startup Internship Guides & Application Tips";
+const ARTICLES_DESCRIPTION =
+  "Practical guides from Axiom Pathways on landing high school and college startup internships, what founders look for, and shipping proof of work.";
 
 export const revalidate = 300;
 
+async function getPublishedArticles(): Promise<Article[]> {
+  if (!hasSupabaseEnv) return [];
+  const supabase = await getServerSupabase();
+  if (!supabase) return [];
+  const { data } = await supabase
+    .from("articles")
+    .select("*")
+    .eq("published", true)
+    .order("published_at", { ascending: false })
+    .limit(60);
+  return (data as Article[]) ?? [];
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const articles = await getPublishedArticles();
+  const url = canonicalUrl("/articles");
+
+  return {
+    title: ARTICLES_TITLE,
+    description: ARTICLES_DESCRIPTION,
+    alternates: { canonical: url },
+    openGraph: {
+      title: `${ARTICLES_TITLE} | Axiom`,
+      description: ARTICLES_DESCRIPTION,
+      url,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${ARTICLES_TITLE} | Axiom`,
+      description: ARTICLES_DESCRIPTION,
+    },
+    ...(articles.length < 3
+      ? { robots: { index: false, follow: true } }
+      : {}),
+  };
+}
+
 export default async function ArticlesPage() {
-  let articles: Article[] = [];
-  if (hasSupabaseEnv) {
-    const supabase = await getServerSupabase();
-    if (supabase) {
-      const { data } = await supabase
-        .from("articles")
-        .select("*")
-        .eq("published", true)
-        .order("published_at", { ascending: false })
-        .limit(60);
-      articles = (data as Article[]) ?? [];
-    }
-  }
+  const articles = await getPublishedArticles();
+  const parentArticlesUrl = `${ORG_PARENT_URL.replace(/\/+$/, "")}/articles`;
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 py-6">
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Articles", path: "/articles" },
+        ])}
+      />
       <div>
         <Reveal>
           <span className="kicker">Articles</span>
         </Reveal>
         <Reveal delay={0.06}>
           <h1 className="mt-2 text-[clamp(1.8rem,4.5vw,2.6rem)] font-semibold tracking-tight text-ink">
-            Two a day, every day.
+            Startup internship guides.
           </h1>
         </Reveal>
         <Reveal delay={0.12}>
-          <p className="mt-2 max-w-[50ch] text-muted">
-            How students actually land internships, what startups look for,
-            and what we&apos;re learning building Axiom.
+          <p className="mt-2 max-w-[56ch] text-muted">
+            Practical playbooks on landing high school and college startup
+            internships, what founders look for on day one, and shipping proof
+            of work.
           </p>
         </Reveal>
       </div>
 
       <section className="flex flex-col gap-3">
         {articles.length === 0 ? (
-          <GlassPanel className="p-7">
-            <p className="max-w-[52ch] leading-relaxed text-muted">
-              First posts are on the way — the writing desk just opened.
+          <GlassPanel className="flex flex-col gap-5 p-7">
+            <p className="max-w-[56ch] leading-relaxed text-muted">
+              Internship-specific playbooks on this portal are being published
+              soon. While the desk here ramps up, you can read Axiom
+              Pathways&apos;{" "}
+              <strong className="font-medium text-ink">49 live guides</strong>{" "}
+              on AI, computer science, marketing, and founder interviews on our
+              main publication at{" "}
+              <a
+                href={parentArticlesUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-forest underline decoration-forest/40 underline-offset-4 hover:text-forest-deep"
+              >
+                axiompathways.org/articles ↗
+              </a>
+              .
             </p>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-[0.9rem]">
+              <a
+                href={parentArticlesUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full bg-forest px-5 py-2.5 font-medium text-white shadow-[0_8px_24px_rgba(62,92,69,0.3)] transition-transform duration-300 hover:-translate-y-0.5"
+              >
+                Read all 49 Axiom Pathways guides ↗
+              </a>
+              <Link
+                href="/internships"
+                className="font-medium text-ink underline decoration-forest/40 underline-offset-4 transition-colors hover:text-forest"
+              >
+                Open student internships updated daily →
+              </Link>
+              <Link
+                href="/apply"
+                className="font-medium text-forest transition-colors hover:text-forest-deep"
+              >
+                Submit your free startup internship application →
+              </Link>
+            </div>
           </GlassPanel>
         ) : (
           articles.map((a, i) => (
@@ -98,6 +170,34 @@ export default async function ArticlesPage() {
           ))
         )}
       </section>
+
+      <GlassPanel className="flex flex-wrap items-center justify-between gap-4 p-6 text-[0.9rem] text-muted">
+        <p className="max-w-[46ch] leading-relaxed">
+          Looking for our full library of AI, marketing, and startup research?{" "}
+          <a
+            href={parentArticlesUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-ink underline decoration-forest/40 underline-offset-4 hover:text-forest"
+          >
+            Browse Axiom Pathways articles ↗
+          </a>{" "}
+          or explore our{" "}
+          <Link
+            href="/learn"
+            className="font-medium text-ink underline decoration-forest/40 underline-offset-4 hover:text-forest"
+          >
+            free startup internship prep tracks
+          </Link>
+          .
+        </p>
+        <Link
+          href="/apply"
+          className="font-medium text-forest transition-colors hover:text-forest-deep"
+        >
+          Apply free →
+        </Link>
+      </GlassPanel>
     </main>
   );
 }

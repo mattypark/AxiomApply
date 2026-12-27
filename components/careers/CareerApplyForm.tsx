@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { trackApplicationSubmitted } from "@/components/analytics/GoogleTag";
 import { GlassButton } from "@/components/glass/GlassButton";
 import { GlassInput, GlassTextarea } from "@/components/glass/GlassInput";
 import { GlassPanel } from "@/components/glass/GlassPanel";
@@ -28,6 +29,10 @@ export function CareerApplyForm({
     submitCareerApplication,
     null,
   );
+
+  useEffect(() => {
+    if (result?.ok) trackApplicationSubmitted("career");
+  }, [result?.ok]);
 
   if (result?.ok) {
     return (

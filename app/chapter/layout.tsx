@@ -1,9 +1,14 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ChapterTabBar } from "@/components/chapter/ChapterTabBar";
 import { GlassPanel } from "@/components/glass/GlassPanel";
 import { getMyChapter } from "@/lib/chapters";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { signOut } from "@/lib/actions/profile";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 /**
  * Chapter-side shell.

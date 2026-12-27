@@ -1,19 +1,30 @@
 import Image from "next/image";
 import Link from "next/link";
-import { DISCORD_INVITE_URL, einLine } from "@/lib/org";
+import {
+  DISCORD_INVITE_URL,
+  ORG_CANDID_URL,
+  ORG_LEGAL_NAME,
+  ORG_PARENT_URL,
+  einLine,
+} from "@/lib/org";
 
 /** Moonshot's footer: small, quiet, everything on two lines. */
 
 const LINKS = [
-  { label: "Internship feed", href: "/internships" },
+  { label: "Internships", href: "/internships" },
+  { label: "Learn", href: "/learn" },
   { label: "Articles", href: "/articles" },
-  // Straight to both founders' inboxes rather than a form.
-  { label: "Contact", href: "mailto:matthew@axiompathways.org,frank@axiompathways.org" },
+  { label: "Careers", href: "/careers" },
+  { label: "How it works", href: "/about/internships" },
+  { label: "Contact", href: "/contact" },
   { label: "Privacy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
+  { label: "Cookies", href: "/cookies" },
 ] as const;
 
-const SOCIAL = [
+const EXTERNAL_LINKS = [
+  { label: "Axiom Pathways", href: ORG_PARENT_URL },
+  { label: "Candid", href: ORG_CANDID_URL },
   { label: "Instagram", href: "https://www.instagram.com/axiompathways/" },
   { label: "LinkedIn", href: "https://www.linkedin.com/company/axiom-pathways/" },
   { label: "Discord", href: DISCORD_INVITE_URL },
@@ -29,25 +40,19 @@ export function HomeFooter() {
           <span className="text-[20px] font-semibold tracking-[-0.04em] text-ms-ink">axiom</span>
         </Link>
         <nav className="flex flex-wrap gap-x-5 gap-y-1.5 text-[13.5px] font-medium text-ms-body sm:gap-x-7 sm:gap-y-2 sm:text-[15px]">
-          {LINKS.map((link) =>
-            link.href.startsWith("mailto:") ? (
-              <a key={link.href} href={link.href} className="transition-colors hover:text-ms-ink">
-                {link.label}
-              </a>
-            ) : (
-              <Link key={link.href} href={link.href} className="transition-colors hover:text-ms-ink">
-                {link.label}
-              </Link>
-            ),
-          )}
+          {LINKS.map((link) => (
+            <Link key={link.href} href={link.href} className="transition-colors hover:text-ms-ink">
+              {link.label}
+            </Link>
+          ))}
         </nav>
       </div>
       <div className="mx-auto mt-4 flex w-full max-w-[90rem] flex-wrap items-center justify-between gap-3 text-[12.5px] text-ms-muted sm:mt-6 sm:gap-4 sm:text-[14px]">
         <p>
-          © 2026 Axiom Pathways{ein ? ` · ${ein}` : ""} · A nonprofit placing students into real startup work.
+          © 2026 {ORG_LEGAL_NAME} · 501(c)(3) Nonprofit · {ein}
         </p>
-        <div className="flex gap-5">
-          {SOCIAL.map((link) => (
+        <div className="flex flex-wrap gap-x-5 gap-y-1.5">
+          {EXTERNAL_LINKS.map((link) => (
             <a
               key={link.label}
               href={link.href}

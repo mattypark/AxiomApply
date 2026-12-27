@@ -1,8 +1,45 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Reveal } from "@/components/motion/Reveal";
 import { CareerApplyForm } from "@/components/careers/CareerApplyForm";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { CAREERS_EMAIL, CAREER_PROCESS, CAREER_ROLES, getRole } from "@/lib/careers";
+import { buildBreadcrumbJsonLd } from "@/lib/seo/jsonld";
+import { canonicalUrl } from "@/lib/site-url";
+
+const ROLE_SEO: Record<string, { title: string; description: string }> = {
+  "founding-engineer": {
+    title: "Founding Engineer (Volunteer Role)",
+    description:
+      "Own the Next.js, TypeScript, and Supabase platform powering Axiom Pathways student startup internship applications, workspaces, and chapter operations.",
+  },
+  "chapter-lead": {
+    title: "Chapter Lead (Start Axiom at Your School)",
+    description:
+      "Launch and run an Axiom Pathways chapter at your high school or college: recruit student builders, run prep sessions, and refer top startup interns.",
+  },
+  "partnerships-lead": {
+    title: "Startup Partnerships Lead (Volunteer)",
+    description:
+      "Source early-stage startups, scope real day-one internship projects with founders, and expand the Axiom Pathways hiring network for student builders.",
+  },
+  "curriculum-designer": {
+    title: "Curriculum Designer: AI & CS (Volunteer)",
+    description:
+      "Write hands-on AI and computer science project modules that take high school and college students from curious to shipping startup-ready work.",
+  },
+  "brand-content-lead": {
+    title: "Brand & Content Lead (Volunteer Role)",
+    description:
+      "Lead Instagram, LinkedIn, short-form video, and intern placement stories for Axiom Pathways, helping student builders discover free startup internships.",
+  },
+  operations: {
+    title: "Operations Lead (Volunteer Role)",
+    description:
+      "Keep the Axiom Pathways applicant pipeline moving: triage student applications, coordinate founder matches, and hold response times under 14 days.",
+  },
+};
 
 /** Every role is content in lib/careers.ts, so all of them prerender. */
 export function generateStaticParams() {
@@ -13,14 +50,39 @@ export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
-}) {
+}): Promise<Metadata> {
   const { slug } = await params;
   const role = getRole(slug);
-  if (!role) return { title: "Role not found" };
+  const url = canonicalUrl(`/careers/${slug}`);
+
+  if (!role) {
+    return {
+      title: "Role Not Found",
+      robots: { index: false, follow: true },
+    };
+  }
+
+  const preset = ROLE_SEO[role.slug];
+  const title = preset?.title ?? `${role.title} (Volunteer Role)`;
+  const description =
+    preset?.description ??
+    `${role.summary} Volunteer role on the student-run 501(c)(3) nonprofit team at Axiom Pathways (${role.commitment}, ${role.location}).`;
 
   return {
-    title: `${role.title} — Careers`,
-    description: role.summary,
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title: `${title} | Axiom`,
+      description,
+      url,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | Axiom`,
+      description,
+    },
+    ...(!role.open ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
@@ -35,6 +97,14 @@ export default async function CareerRolePage({
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[760px] flex-col px-5 pt-10 pb-40 sm:px-8">
+      {/* Unpaid student volunteer roles emit BreadcrumbList only (no JobPosting). */}
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Careers", path: "/careers" },
+          { name: role.title, path: `/careers/${role.slug}` },
+        ])}
+      />
       <Link
         href="/careers"
         className="w-fit text-[0.85rem] text-muted transition-[color,transform] duration-300 hover:-translate-x-1 hover:text-ink"
@@ -126,6 +196,24 @@ export default async function CareerRolePage({
             </Link>
           </Reveal>
         )}
+      </div>
+
+      <div className="mt-16 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-ink/10 pt-8 text-[0.9rem] text-muted">
+        <span>
+          Looking to intern at a partner startup instead?{" "}
+          <Link
+            href="/apply"
+            className="font-medium text-forest transition-colors hover:text-forest-deep"
+          >
+            Submit your free student application →
+          </Link>
+        </span>
+        <Link
+          href="/about/internships"
+          className="font-medium text-ink underline decoration-forest/40 underline-offset-4 transition-colors hover:text-forest"
+        >
+          How startup placement works
+        </Link>
       </div>
     </main>
   );
