@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth/AuthForm";
@@ -5,7 +6,10 @@ import { EnterShell } from "@/components/onboarding/EnterShell";
 import { OAuthButton } from "@/components/onboarding/OAuthButton";
 import { getProfile, getUser } from "@/lib/auth";
 
-export const metadata = { title: "Sign in" };
+export const metadata: Metadata = {
+  title: "Sign in",
+  robots: { index: false, follow: false },
+};
 
 /**
  * Sign in — for people who already have an account.

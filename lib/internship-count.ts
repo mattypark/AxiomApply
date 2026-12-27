@@ -19,7 +19,8 @@ export async function getInternshipCount(): Promise<number> {
 
   const { count, error } = await supabase
     .from("internships")
-    .select("id", { count: "exact", head: true });
+    .select("id", { count: "exact", head: true })
+    .eq("is_open", true);
 
   if (error || !count) return FALLBACK;
   return count;

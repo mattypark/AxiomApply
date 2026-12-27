@@ -1,9 +1,13 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { EnterFlow } from "@/components/onboarding/EnterFlow";
 import { isSide } from "@/lib/apply-sides";
 import { getProfile, getUser } from "@/lib/auth";
 
-export const metadata = { title: "Welcome" };
+export const metadata: Metadata = {
+  title: "Welcome",
+  robots: { index: false, follow: false },
+};
 
 /**
  * Where Enter lands.

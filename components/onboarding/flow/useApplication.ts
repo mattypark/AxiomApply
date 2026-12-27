@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { trackApplicationSubmitted } from "@/components/analytics/GoogleTag";
 import type { Question, QuestionSet, Section } from "@/lib/apply-sections";
 
 /**
@@ -192,6 +193,7 @@ export function useApplication({
       // Nothing here is load-bearing; the submission already landed.
     }
 
+    trackApplicationSubmitted(set.key);
     setSubmitted(true);
     setSubmitting(false);
   }, [answers, files, onSubmit, set.key, set.storageKey]);

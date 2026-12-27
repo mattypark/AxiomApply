@@ -67,24 +67,38 @@ export async function publishArticle(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const publish = String(formData.get("publish") ?? "") === "true";
 
-  await supabase
+  const { data } = await supabase
     .from("articles")
     .update({
       published: publish,
       published_at: publish ? new Date().toISOString() : null,
     })
-    .eq("id", id);
+    .eq("id", id)
+    .select("slug")
+    .maybeSingle();
 
   revalidatePath("/articles");
+  if (data?.slug) revalidatePath(`/articles/${data.slug}`);
   revalidatePath("/home");
   revalidatePath("/admin/articles");
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/llms.txt");
 }
 
 export async function deleteArticle(formData: FormData) {
   const { supabase } = await adminClientOrThrow();
   const id = String(formData.get("id") ?? "");
-  await supabase.from("articles").delete().eq("id", id);
+  const { data } = await supabase
+    .from("articles")
+    .delete()
+    .eq("id", id)
+    .select("slug")
+    .maybeSingle();
+
   revalidatePath("/articles");
+  if (data?.slug) revalidatePath(`/articles/${data.slug}`);
   revalidatePath("/admin/articles");
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/llms.txt");
   redirect("/admin/articles");
 }

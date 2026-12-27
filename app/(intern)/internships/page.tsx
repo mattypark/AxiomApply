@@ -1,23 +1,53 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { GlassPanel } from "@/components/glass/GlassPanel";
 import { GlassInput } from "@/components/glass/GlassInput";
 import { Reveal } from "@/components/motion/Reveal";
 import { InternshipCard } from "@/components/intern/InternshipCard";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildBreadcrumbJsonLd } from "@/lib/seo/jsonld";
+import { canonicalUrl } from "@/lib/site-url";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { SEASONS, type Internship } from "@/types/database";
 
-export const metadata = {
-  title: "Internships",
-  description:
-    "Summer, fall, winter, and spring internships — refreshed automatically, with the resources to land them.",
-};
+const INTERNSHIPS_TITLE = "Live Student Internship Feed (Updated Daily)";
+const INTERNSHIPS_DESCRIPTION =
+  "Browse thousands of open summer, fall, winter, and spring student internships updated daily from top trackers. Filter by season or role free, no login.";
 
 export const revalidate = 300;
 
 const PAGE_SIZE = 100;
 
-type Search = { season?: string; q?: string };
+type Search = { season?: string; q?: string; saved?: string };
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Search>;
+}): Promise<Metadata> {
+  const { q, saved } = await searchParams;
+  const hasSearchOrSaved = Boolean((q ?? "").trim() || (saved ?? "").trim());
+
+  return {
+    title: INTERNSHIPS_TITLE,
+    description: INTERNSHIPS_DESCRIPTION,
+    alternates: { canonical: canonicalUrl("/internships") },
+    openGraph: {
+      title: `${INTERNSHIPS_TITLE} | Axiom`,
+      description: INTERNSHIPS_DESCRIPTION,
+      url: canonicalUrl("/internships"),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${INTERNSHIPS_TITLE} | Axiom`,
+      description: INTERNSHIPS_DESCRIPTION,
+    },
+    ...(hasSearchOrSaved
+      ? { robots: { index: false, follow: true } }
+      : {}),
+  };
+}
 
 export default async function InternshipsPage({
   searchParams,
@@ -66,23 +96,45 @@ export default async function InternshipsPage({
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-8 py-6">
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Internships", path: "/internships" },
+        ])}
+      />
       <div>
         <Reveal>
-          <span className="kicker">Internships</span>
+          <span className="kicker">Live Internship Feed</span>
         </Reveal>
         <Reveal delay={0.06}>
           <h1 className="mt-2 text-[clamp(1.8rem,4.5vw,2.6rem)] font-semibold tracking-tight text-ink">
-            Fresh every season.
+            Student internships, updated daily.
           </h1>
         </Reveal>
         <Reveal delay={0.12}>
-          <p className="mt-2 max-w-[52ch] text-muted">
-            Pulled automatically from the best trackers and lists, refreshed
-            daily. Save the ones you want — then{" "}
+          <p className="mt-2 max-w-[60ch] text-muted">
+            Axiom Pathways maintains this free, public feed of summer, fall,
+            winter, and spring student internships across software engineering,
+            AI, marketing, finance, and startups — refreshed daily with no
+            account required. Want a direct founder introduction instead?{" "}
             <Link href="/apply" className="font-medium text-forest">
-              apply through Axiom →
+              Apply through Axiom →
             </Link>
           </p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.88rem]">
+            <Link
+              href="/about/internships"
+              className="font-medium text-ink underline decoration-forest/40 underline-offset-4 transition-colors hover:text-forest"
+            >
+              How our founder placement network works
+            </Link>
+            <Link
+              href="/learn"
+              className="font-medium text-muted transition-colors hover:text-ink"
+            >
+              Prep for startup interviews with Axiom Learn →
+            </Link>
+          </div>
         </Reveal>
       </div>
 

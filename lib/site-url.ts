@@ -1,6 +1,22 @@
 import { headers } from "next/headers";
 
 /**
+ * Canonical production origin used exclusively for SEO surfaces:
+ * metadataBase, canonical links, OpenGraph URLs, robots.txt, sitemap.xml,
+ * JSON-LD, and email fallback links.
+ *
+ * Intentionally separate from getSiteUrl(), which resolves the active runtime
+ * host (localhost, Vercel preview, or production) for OAuth/auth redirects.
+ */
+export const CANONICAL_SITE_URL = "https://www.axiomapply.com";
+
+export function canonicalUrl(pathname = "/"): string {
+  if (!pathname || pathname === "/") return CANONICAL_SITE_URL;
+  const clean = pathname.startsWith("/") ? pathname : `/${pathname}`;
+  return `${CANONICAL_SITE_URL}${clean.replace(/\/+$/, "")}`;
+}
+
+/**
  * The public origin of the current deployment.
  *
  * Why this exists: `new URL(request.url).origin` inside a Route Handler is the

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { StartupTabBar } from "@/components/startup/StartupTabBar";
 import { GlassPanel } from "@/components/glass/GlassPanel";
@@ -5,6 +6,10 @@ import { getProfile } from "@/lib/auth";
 import { hasChapter as getHasChapter } from "@/lib/chapters";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { signOut } from "@/lib/actions/profile";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 // Startup-side shell. Gated: startups are verified by hand — the dashboard
 // stays locked until Matthew flips profiles.approved in Supabase.
